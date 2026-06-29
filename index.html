@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hiver Macros — Interactive Prototype</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Google Sans', Arial, sans-serif; }
+  body { background: #f0f4f9; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+  /* ── NAV BAR ── */
+  .topbar {
+    background: #fff;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 0 16px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    z-index: 100;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .topbar-logo { font-size: 13px; font-weight: 500; color: #444; }
+  .screen-tabs { display: flex; gap: 4px; }
+  .screen-tab {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid #ddd;
+    background: #fff;
+    color: #555;
+    transition: all 0.2s;
+  }
+  .screen-tab.active { background: #f28b00; color: #fff; border-color: #f28b00; }
+  .screen-tab:hover:not(.active) { background: #f5f5f5; }
+
+  /* ── SCREENS ── */
+  .screen { display: none; height: 100vh; overflow: hidden; }
+  .screen.active { display: flex; }
+
+  /* ════════════════════════════
+     SCREEN 1 — ADMIN PANEL
+  ════════════════════════════ */
+  .admin-layout { display: flex; width: 100%; height: 100%; }
+
+  .admin-left-nav {
+    width: 220px;
+    background: #fff;
+    border-right: 1px solid #e8eaed;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+  .admin-hiver-logo {
+    display: flex; align-items: center; gap: 8px;
+    padding: 16px;
+    border-bottom: 1px solid #eee;
+  }
+  .hiver-icon {
+    width: 32px; height: 32px; background: #f28b00;
+    border-radius: 8px; display: flex; align-items: center;
+    justify-content: center; color: #fff; font-weight: 700; font-size: 14px;
+  }
+  .admin-brand { font-size: 13px; font-weight: 600; color: #222; }
+  .admin-brand small { display: block; font-size: 11px; font-weight: 400; color: #888; }
+
+  .admin-nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px;
+    font-size: 13px;
+    color: #555;
+    cursor: pointer;
+    border-radius: 0;
+    transition: background 0.15s;
+  }
+  .admin-nav-item:hover { background: #f5f5f5; }
+  .admin-nav-item.active { background: #fff3e0; color: #f28b00; font-weight: 600; }
+  .admin-nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .admin-main { flex: 1; display: flex; overflow: hidden; }
+
+  .admin-sub-nav {
+    width: 180px;
+    border-right: 1px solid #e8eaed;
+    background: #fafafa;
+    padding: 16px 0;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+  .sub-nav-header { padding: 0 16px 12px; }
+  .sub-nav-title { font-size: 13px; font-weight: 600; color: #333; }
+  .sub-nav-sub { font-size: 11px; color: #999; }
+  .sub-nav-item {
+    padding: 8px 16px;
+    font-size: 13px;
+    color: #555;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sub-nav-item:hover { background: #f0f0f0; }
+  .sub-nav-item.active { background: #fff3e0; color: #f28b00; font-weight: 600; border-left: 3px solid #f28b00; }
+  .new-badge {
+    background: #f28b00; color: #fff;
+    font-size: 9px; font-weight: 700;
+    padding: 2px 5px; border-radius: 4px;
+  }
+  .updated-badge {
+    background: #34a853; color: #fff;
+    font-size: 9px; font-weight: 700;
+    padding: 2px 5px; border-radius: 4px;
+  }
+
+  .admin-content { flex: 1; padding: 24px; overflow-y: auto; background: #fff; }
+  .admin-content-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .admin-content-title { font-size: 20px; font-weight: 600; color: #222; }
+  .admin-content-desc { font-size: 13px; color: #666; margin-top: 4px; }
+
+  .btn-primary {
+    background: #f28b00; color: #fff;
+    border: none; border-radius: 6px;
+    padding: 8px 16px; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: background 0.2s;
+    display: flex; align-items: center; gap: 6px;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { background: #e07b00; }
+  .btn-secondary {
+    background: #fff; color: #444;
+    border: 1px solid #ddd; border-radius: 6px;
+    padding: 7px 14px; font-size: 13px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-secondary:hover { background: #f5f5f5; }
+  .btn-danger {
+    background: #fff; color: #d93025;
+    border: 1px solid #d93025; border-radius: 6px;
+    padding: 6px 12px; font-size: 12px; cursor: pointer;
+  }
+
+  /* Tabs */
+  .tab-row {
+    display: flex; gap: 0;
+    border-bottom: 2px solid #e8eaed;
+    margin-bottom: 16px;
+  }
+  .tab-item {
+    padding: 8px 16px; font-size: 13px; color: #666;
+    cursor: pointer; border-bottom: 2px solid transparent;
+    margin-bottom: -2px; transition: all 0.2s;
+  }
+  .tab-item.active { color: #f28b00; border-bottom-color: #f28b00; font-weight: 600; }
+  .tab-item:hover:not(.active) { color: #333; }
+
+  /* Macros table */
+  .macros-toolbar {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 16px;
+  }
+  .search-box {
+    flex: 1; max-width: 320px;
+    display: flex; align-items: center;
+    border: 1px solid #ddd; border-radius: 6px;
+    padding: 6px 10px; gap: 6px; background: #fff;
+  }
+  .search-box input {
+    border: none; outline: none; font-size: 13px; color: #333; width: 100%;
+  }
+  .search-icon { color: #888; font-size: 14px; }
+
+  .macros-count { font-size: 13px; color: #666; margin-bottom: 12px; }
+
+  .macros-table { width: 100%; border-collapse: collapse; }
+  .macros-table th {
+    text-align: left; padding: 10px 12px;
+    font-size: 11px; font-weight: 600; color: #888;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    border-bottom: 1px solid #e8eaed;
+    background: #fafafa;
+  }
+  .macros-table td {
+    padding: 12px 12px; font-size: 13px; color: #333;
+    border-bottom: 1px solid #f0f0f0; vertical-align: middle;
+  }
+  .macros-table tr:hover td { background: #fafafa; }
+  .macro-name { font-weight: 500; color: #1a73e8; cursor: pointer; }
+  .macro-name:hover { text-decoration: underline; }
+  .badge-shared {
+    background: #e8f0fe; color: #1a73e8;
+    font-size: 11px; font-weight: 500;
+    padding: 2px 8px; border-radius: 12px;
+  }
+  .badge-personal {
+    background: #f3f3f3; color: #666;
+    font-size: 11px; font-weight: 500;
+    padding: 2px 8px; border-radius: 12px;
+  }
+  .actions-preview { font-size: 12px; color: #666; }
+  .toggle {
+    width: 36px; height: 20px; border-radius: 10px;
+    background: #34a853; border: none; cursor: pointer;
+    position: relative; transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .toggle::after {
+    content: ''; position: absolute;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #fff; top: 2px; right: 2px;
+    transition: right 0.2s;
+  }
+  .toggle.off { background: #ccc; }
+  .toggle.off::after { right: auto; left: 2px; }
+  .row-actions { display: flex; gap: 6px; }
+  .icon-btn {
+    background: none; border: 1px solid #e0e0e0;
+    border-radius: 4px; padding: 4px 8px;
+    font-size: 12px; cursor: pointer; color: #555;
+    transition: all 0.2s;
+  }
+  .icon-btn:hover { background: #f5f5f5; }
+  .icon-btn.del:hover { background: #fde8e6; color: #d93025; border-color: #d93025; }
+  .usage-num { color: #888; font-size: 12px; }
+
+  /* ── CREATE MACRO MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4); z-index: 200;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 12px;
+    width: 560px; max-height: 80vh;
+    display: flex; flex-direction: column;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.2);
+    overflow: hidden;
+  }
+  .modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid #eee;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-size: 16px; font-weight: 600; color: #222; }
+  .modal-close {
+    background: none; border: none; font-size: 20px;
+    color: #888; cursor: pointer; line-height: 1;
+  }
+  .modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid #eee;
+    display: flex; justify-content: flex-end; gap: 8px;
+  }
+  .form-group { margin-bottom: 18px; }
+  .form-label { font-size: 12px; font-weight: 600; color: #555; margin-bottom: 6px; display: block; }
+  .form-input {
+    width: 100%; border: 1px solid #ddd; border-radius: 6px;
+    padding: 8px 12px; font-size: 13px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: #f28b00; }
+  .form-select {
+    width: 100%; border: 1px solid #ddd; border-radius: 6px;
+    padding: 8px 12px; font-size: 13px; outline: none;
+    background: #fff; cursor: pointer;
+  }
+
+  .actions-builder { display: flex; flex-direction: column; gap: 8px; }
+  .action-row {
+    display: flex; gap: 8px; align-items: center;
+  }
+  .action-row .form-select { flex: 1; }
+  .action-row .value-select { flex: 1; }
+  .remove-action {
+    background: none; border: none; color: #aaa;
+    cursor: pointer; font-size: 18px; line-height: 1;
+    padding: 0 4px; transition: color 0.2s;
+  }
+  .remove-action:hover { color: #d93025; }
+  .add-action-btn {
+    background: none; border: 1px dashed #ccc;
+    border-radius: 6px; padding: 8px;
+    font-size: 13px; color: #888; cursor: pointer;
+    text-align: center; transition: all 0.2s;
+    margin-top: 4px;
+  }
+  .add-action-btn:hover { border-color: #f28b00; color: #f28b00; background: #fff8f0; }
+
+  .visibility-options { display: flex; gap: 10px; }
+  .visibility-opt {
+    flex: 1; border: 1px solid #ddd; border-radius: 8px;
+    padding: 10px 14px; cursor: pointer; transition: all 0.2s;
+  }
+  .visibility-opt.selected { border-color: #f28b00; background: #fff8f0; }
+  .visibility-opt-title { font-size: 13px; font-weight: 600; color: #333; }
+  .visibility-opt-desc { font-size: 11px; color: #888; margin-top: 2px; }
+
+  /* ════════════════════════════
+     SCREEN 2 — GMAIL / AGENT VIEW
+  ════════════════════════════ */
+  .gmail-layout { display: flex; width: 100%; height: 100%; background: #f0f4f9; }
+
+  /* Gmail chrome */
+  .gmail-chrome {
+    flex: 1; display: flex; flex-direction: column;
+    background: #f0f4f9; min-width: 0;
+  }
+  .gmail-topbar {
+    background: #fff; border-bottom: 1px solid #e0e0e0;
+    padding: 8px 16px;
+    display: flex; align-items: center; gap: 10px;
+    flex-shrink: 0;
+  }
+  .gmail-search {
+    flex: 1; background: #eaf1fb; border-radius: 24px;
+    padding: 8px 16px; display: flex; align-items: center; gap: 8px;
+    max-width: 600px;
+  }
+  .gmail-search input { background: none; border: none; outline: none; font-size: 14px; width: 100%; }
+  .gmail-logo { font-size: 22px; font-weight: 300; color: #5f6368; }
+
+  .gmail-body { display: flex; flex: 1; overflow: hidden; }
+  .gmail-sidebar {
+    width: 220px; background: #fff; border-right: 1px solid #e0e0e0;
+    padding: 8px 0; flex-shrink: 0;
+  }
+  .gmail-nav-item {
+    padding: 8px 24px; font-size: 14px; color: #444;
+    cursor: pointer; border-radius: 0 20px 20px 0;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background 0.15s;
+  }
+  .gmail-nav-item:hover { background: #f5f5f5; }
+  .gmail-nav-item.active { background: #fce8b2; font-weight: 600; }
+  .gmail-nav-count { background: #444; color: #fff; font-size: 11px; border-radius: 8px; padding: 1px 6px; }
+  .compose-btn {
+    margin: 8px 12px 16px;
+    background: #fff; border: none;
+    border-radius: 16px; padding: 14px 18px;
+    font-size: 14px; font-weight: 500; color: #333;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    cursor: pointer; display: flex; align-items: center; gap: 10px;
+    transition: box-shadow 0.2s;
+  }
+  .compose-btn:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+
+  .gmail-section-label {
+    padding: 6px 24px; font-size: 11px; color: #888;
+    font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+    margin-top: 8px;
+  }
+
+  /* Conversation list */
+  .conversation-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .conv-list-header {
+    background: #fff; border-bottom: 1px solid #e0e0e0;
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 10px;
+    flex-shrink: 0;
+  }
+  .conv-list-title { font-size: 16px; font-weight: 500; color: #333; }
+  .conv-list { overflow-y: auto; flex: 1; }
+
+  .conv-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer; transition: background 0.15s;
+    background: #fff;
+  }
+  .conv-item:hover { background: #f5f5f5; }
+  .conv-item.selected { background: #fce8b2; }
+  .conv-item.unread .conv-sender { font-weight: 700; }
+  .conv-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600; color: #fff; flex-shrink: 0;
+  }
+  .conv-info { flex: 1; min-width: 0; }
+  .conv-row1 { display: flex; align-items: center; justify-content: space-between; }
+  .conv-sender { font-size: 14px; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conv-time { font-size: 12px; color: #888; flex-shrink: 0; }
+  .conv-subject { font-size: 13px; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .conv-preview { font-size: 12px; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conv-tags { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+  .conv-tag {
+    font-size: 10px; padding: 1px 6px; border-radius: 4px;
+    background: #e8f0fe; color: #1a73e8; font-weight: 500;
+  }
+
+  /* Email view */
+  .email-view {
+    display: none; flex: 1; flex-direction: column;
+    background: #fff; overflow: hidden;
+  }
+  .email-view.show { display: flex; }
+  .email-header {
+    padding: 16px 20px 12px; border-bottom: 1px solid #e0e0e0;
+    flex-shrink: 0;
+  }
+  .email-subject { font-size: 18px; font-weight: 500; color: #222; margin-bottom: 8px; }
+  .email-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .email-tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 4px;
+    background: #e8f0fe; color: #1a73e8; font-weight: 500;
+  }
+  .email-body { padding: 16px 20px; overflow-y: auto; flex: 1; }
+  .email-from { font-size: 13px; color: #666; margin-bottom: 4px; }
+  .email-from strong { color: #333; }
+  .email-text { font-size: 14px; color: #333; line-height: 1.6; margin-top: 12px; }
+  .email-signature { margin-top: 16px; font-size: 13px; color: #888; border-top: 1px solid #eee; padding-top: 12px; }
+  .email-actions-bar {
+    padding: 12px 20px; border-top: 1px solid #e0e0e0;
+    display: flex; gap: 8px; flex-shrink: 0;
+  }
+  .reply-btn {
+    background: #fff; border: 1px solid #ddd; border-radius: 20px;
+    padding: 8px 16px; font-size: 13px; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    transition: background 0.2s;
+  }
+  .reply-btn:hover { background: #f5f5f5; }
+
+  /* ── HIVER SIDEBAR (right) ── */
+  .hiver-sidebar {
+    width: 280px; background: #fff;
+    border-left: 1px solid #e0e0e0;
+    display: flex; flex-direction: column;
+    flex-shrink: 0; overflow: hidden;
+  }
+  .hiver-sidebar-tabs {
+    display: flex; border-bottom: 1px solid #e0e0e0;
+    background: #fafafa;
+  }
+  .hiver-tab {
+    flex: 1; padding: 10px 0; text-align: center;
+    font-size: 16px; cursor: pointer; color: #999;
+    border-bottom: 2px solid transparent; transition: all 0.2s;
+  }
+  .hiver-tab.active { color: #f28b00; border-bottom-color: #f28b00; background: #fff; }
+  .hiver-tab:hover:not(.active) { color: #555; }
+
+  .hiver-panel { flex: 1; overflow-y: auto; padding: 14px; }
+  .hiver-mailbox-name {
+    font-size: 14px; font-weight: 600; color: #333;
+    margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .hiver-field { margin-bottom: 14px; }
+  .hiver-field-label { font-size: 11px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .hiver-field-value {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 10px; border-radius: 6px;
+    border: 1px solid #e8eaed; font-size: 13px; color: #333;
+    cursor: pointer; transition: border-color 0.2s; background: #fff;
+    justify-content: space-between;
+  }
+  .hiver-field-value:hover { border-color: #aaa; }
+  .status-open { background: #e6f4ea; color: #1e8e3e; border-color: #1e8e3e; }
+  .status-pending { background: #fef7e0; color: #f9ab00; border-color: #f9ab00; }
+  .tag-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #fce8b2; color: #ea8600; border-radius: 12px;
+    font-size: 12px; font-weight: 500; padding: 2px 8px;
+    margin: 2px;
+  }
+  .tag-chip .remove { cursor: pointer; color: #ea8600; font-size: 10px; }
+  .hiver-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+
+  .hiver-divider { border: none; border-top: 1px solid #f0f0f0; margin: 12px 0; }
+
+  /* ── MACRO SECTION IN SIDEBAR ── */
+  .macro-section { margin-top: 4px; }
+  .macro-section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .macro-section-title { font-size: 11px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+  .macro-run-btn {
+    width: 100%;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px;
+    border: 1px solid #e0e0e0; border-radius: 6px;
+    background: #fff; cursor: pointer; font-size: 13px; color: #333;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .macro-run-btn:hover { border-color: #f28b00; background: #fff8f0; }
+  .macro-run-btn .lightning { color: #f28b00; font-size: 14px; }
+
+  /* Macro Dropdown */
+  .macro-dropdown {
+    display: none; position: absolute; top: 100%; left: 0; right: 0;
+    background: #fff; border: 1px solid #e0e0e0; border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15); z-index: 50;
+    margin-top: 4px; overflow: hidden;
+  }
+  .macro-dropdown.show { display: block; }
+  .macro-search-box {
+    padding: 8px; border-bottom: 1px solid #f0f0f0;
+  }
+  .macro-search-input {
+    width: 100%; border: 1px solid #ddd; border-radius: 6px;
+    padding: 6px 10px; font-size: 13px; outline: none;
+  }
+  .macro-search-input:focus { border-color: #f28b00; }
+  .macro-group-label {
+    padding: 6px 12px; font-size: 10px; font-weight: 700;
+    color: #aaa; text-transform: uppercase; letter-spacing: 0.5px;
+    background: #fafafa;
+  }
+  .macro-option {
+    padding: 8px 12px; font-size: 13px; color: #333;
+    cursor: pointer; transition: background 0.15s;
+    display: flex; flex-direction: column; gap: 2px;
+    position: relative;
+  }
+  .macro-option:hover { background: #fff8f0; }
+  .macro-option:hover .macro-tooltip { display: block; }
+  .macro-option-name { font-weight: 500; }
+  .macro-option-actions { font-size: 11px; color: #888; }
+  .macro-tooltip {
+    display: none; position: absolute;
+    right: 100%; top: 0; margin-right: 8px;
+    background: #333; color: #fff;
+    border-radius: 6px; padding: 8px 10px;
+    font-size: 11px; white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    z-index: 100; min-width: 160px;
+  }
+  .macro-tooltip::after {
+    content: ''; position: absolute;
+    left: 100%; top: 10px;
+    border: 5px solid transparent;
+    border-left-color: #333;
+  }
+  .tooltip-title { font-weight: 600; margin-bottom: 4px; font-size: 12px; }
+  .tooltip-action { padding: 2px 0; }
+
+  /* Activity log */
+  .activity-section { margin-top: 8px; }
+  .activity-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .activity-title { font-size: 11px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+  .activity-item {
+    display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f5f5f5;
+    font-size: 12px; color: #555;
+  }
+  .activity-icon { font-size: 14px; flex-shrink: 0; }
+  .activity-text { line-height: 1.4; }
+  .activity-time { font-size: 11px; color: #aaa; margin-top: 2px; }
+
+  /* Toast */
+  .toast {
+    display: none; position: fixed;
+    bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #333; color: #fff;
+    border-radius: 8px; padding: 12px 20px;
+    font-size: 13px; font-weight: 500;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    z-index: 300; align-items: center; gap: 12px;
+    min-width: 300px;
+  }
+  .toast.show { display: flex; }
+  .toast-undo {
+    background: none; border: none; color: #f28b00;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    padding: 0; margin-left: auto;
+  }
+
+  /* ════════════════════════════
+     SCREEN 3 — SAVE AS MACRO
+  ════════════════════════════ */
+  .save-macro-layout {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.1);
+    position: relative;
+  }
+  .save-macro-bg {
+    position: absolute; inset: 0;
+    background: #f0f4f9;
+    display: flex;
+  }
+  .save-macro-demo-email {
+    flex: 1; background: #fff; padding: 20px;
+    display: flex; flex-direction: column;
+    border-right: 1px solid #e0e0e0;
+  }
+  .save-macro-demo-email h3 { font-size: 16px; color: #333; margin-bottom: 16px; }
+
+  .action-taken {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; border-radius: 6px;
+    background: #e8f5e9; border: 1px solid #a5d6a7;
+    font-size: 13px; color: #2e7d32; margin-bottom: 8px;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .save-prompt {
+    position: absolute;
+    bottom: 80px; left: 50%; transform: translateX(-50%);
+    background: #fff; border-radius: 10px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+    padding: 16px 20px;
+    display: flex; align-items: center; gap: 14px;
+    min-width: 380px; z-index: 10;
+  }
+  .save-prompt-icon { font-size: 24px; }
+  .save-prompt-text { flex: 1; }
+  .save-prompt-title { font-size: 14px; font-weight: 600; color: #222; }
+  .save-prompt-sub { font-size: 12px; color: #666; margin-top: 2px; }
+  .save-prompt-actions { display: flex; gap: 8px; }
+
+  /* Slide-in panel */
+  .slidein-panel {
+    position: absolute; right: 0; top: 0; bottom: 0;
+    width: 400px; background: #fff;
+    box-shadow: -4px 0 24px rgba(0,0,0,0.15);
+    z-index: 20;
+    display: none; flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+  }
+  .slidein-panel.show { display: flex; transform: translateX(0); }
+  .slidein-header {
+    padding: 16px 20px; border-bottom: 1px solid #eee;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .slidein-title { font-size: 15px; font-weight: 600; color: #222; }
+  .slidein-body { padding: 20px; overflow-y: auto; flex: 1; }
+  .slidein-footer {
+    padding: 14px 20px; border-top: 1px solid #eee;
+    display: flex; justify-content: flex-end; gap: 8px;
+  }
+
+  .prefilled-action {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; background: #f0f7ff; border-radius: 6px;
+    border: 1px solid #c9dfff; font-size: 13px; color: #1a73e8;
+    margin-bottom: 6px;
+  }
+  .prefilled-action .action-icon { font-size: 14px; }
+
+  /* Step indicator */
+  .step-indicators {
+    display: flex; justify-content: center; gap: 8px;
+    padding: 12px;
+  }
+  .step-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #ddd; cursor: pointer; transition: background 0.2s;
+  }
+  .step-dot.active { background: #f28b00; }
+
+  /* Agent view toggle */
+  .agent-view-toggle {
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 16px; font-size: 12px; color: #888;
+  }
+  .conv-list-wrapper { display: flex; height: 100%; }
+
+  .applied-macro-highlight {
+    background: #fff8f0 !important;
+    border-left: 3px solid #f28b00;
+  }
+</style>
+</head>
+<body>
+
+
+<!-- ════════════════ SCREEN 1: ADMIN ════════════════ -->
+<div class="screen" id="screen-admin">
+  <div class="admin-layout">
+
+    <!-- Left nav -->
+    <div class="admin-left-nav">
+      <div class="admin-hiver-logo">
+        <div class="hiver-icon">h</div>
+        <div class="admin-brand">HIVER<small>Admin Panel</small></div>
+        <button onclick="switchScreen('agent', true)" style="margin-left:auto;background:none;border:none;font-size:18px;color:#aaa;cursor:pointer;line-height:1;padding:4px;" title="Close Admin Panel">✕</button>
+      </div>
+      <div class="admin-nav-item" onclick="showAdminView('inboxes')"><span class="nav-icon">🏠</span> Home</div>
+      <div class="admin-nav-item active" id="nav-shared-inboxes" onclick="showAdminView('inboxes')"><span class="nav-icon">📬</span> Shared Inboxes</div>
+      <div class="admin-nav-item"><span class="nav-icon">📖</span> Help Center</div>
+      <div class="admin-nav-item"><span class="nav-icon">✨</span> Hiver AI</div>
+      <div class="admin-nav-item"><span class="nav-icon">📚</span> Knowledge Hub</div>
+      <div class="admin-nav-item"><span class="nav-icon">⚙️</span> Custom Objects</div>
+      <div class="admin-nav-item"><span class="nav-icon">🔗</span> Integrations</div>
+      <div class="admin-nav-item"><span class="nav-icon">👥</span> Users & Roles</div>
+      <div class="admin-nav-item"><span class="nav-icon">⚙</span> Settings</div>
+    </div>
+
+    <!-- Main content -->
+    <div class="admin-main">
+
+      <!-- Sub nav (hidden on inboxes list view) -->
+      <div class="admin-sub-nav" id="admin-sub-nav" style="display:none;">
+        <div class="sub-nav-header" style="cursor:pointer;" onclick="showAdminView('inboxes')">
+          <div style="font-size:11px;color:#f28b00;margin-bottom:4px;">← Shared Inboxes</div>
+          <div class="sub-nav-title" id="sub-nav-mailbox-name">Support</div>
+          <div class="sub-nav-sub" id="sub-nav-mailbox-email">support@company.com</div>
+        </div>
+        <div class="sub-nav-item" onclick="showSubNav(this)">Participants</div>
+        <div class="sub-nav-item" onclick="showSubNav(this)">Auto Assignment</div>
+        <div class="sub-nav-item" onclick="showSubNav(this)">Custom Fields</div>
+        <div class="sub-nav-item" onclick="showSubNav(this)">AI</div>
+        <div class="sub-nav-item" onclick="showSubNav(this)">Automations</div>
+        <div class="sub-nav-item active" id="sub-nav-macros" onclick="showSubNav(this)">Macros <span class="new-badge">NEW</span></div>
+        <div class="sub-nav-item" onclick="showSubNav(this)">Auto Responder</div>
+        <div class="sub-nav-item" onclick="showSubNav(this)">Aliases</div>
+        <div class="sub-nav-item" onclick="showSubNav(this)">Integrations</div>
+        <div class="sub-nav-item" onclick="showSubNav(this)">Approvals</div>
+        <div class="sub-nav-item" onclick="showSubNav(this)">CSAT <span class="updated-badge">Updated</span></div>
+        <div class="sub-nav-item" onclick="showSubNav(this)">Customer Portal</div>
+        <div class="sub-nav-item" onclick="showSubNav(this)">Sharing</div>
+        <div class="sub-nav-item" onclick="showSubNav(this)">SLA</div>
+        <div class="sub-nav-item" onclick="showSubNav(this)">Settings</div>
+      </div>
+
+      <!-- Content -->
+      <div class="admin-content">
+
+        <!-- VIEW A: Shared Inboxes list -->
+        <div id="view-inboxes">
+          <div class="admin-content-header">
+            <div>
+              <div class="admin-content-title">Shared Mailboxes (3)</div>
+            </div>
+            <button class="btn-primary">＋ Create Shared Inbox</button>
+          </div>
+          <table class="macros-table">
+            <thead>
+              <tr>
+                <th>NAME</th>
+                <th>MAILBOX EMAIL ID</th>
+                <th>USERS</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="cursor:pointer;" onclick="openMailbox('Demo Inbox','p19vikashk+hiverdemo@iimidr.ac.in')">
+                <td style="font-weight:500;color:#1a73e8;">📬 Demo Inbox</td>
+                <td>p19vikashk+hiverdemo@iimidr.ac.in</td>
+                <td><span style="background:#f9ab00;color:#fff;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:600;">1</span></td>
+                <td><span style="color:#aaa;font-size:18px;">›</span></td>
+              </tr>
+              <tr style="cursor:pointer;" onclick="openMailbox('Support','p19vikashk@iimidr.ac.in')">
+                <td style="font-weight:500;color:#1a73e8;">📬 Support</td>
+                <td>p19vikashk@iimidr.ac.in</td>
+                <td><span style="background:#f9ab00;color:#fff;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:600;">1</span></td>
+                <td><span style="color:#aaa;font-size:18px;">›</span></td>
+              </tr>
+              <tr style="cursor:pointer;" onclick="openMailbox('Billing','viks1032@gmail.com')">
+                <td style="font-weight:500;color:#1a73e8;">📬 Billing</td>
+                <td>viks1032@gmail.com</td>
+                <td><span style="background:#f9ab00;color:#fff;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:600;">1</span></td>
+                <td><span style="color:#aaa;font-size:18px;">›</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- VIEW B: Mailbox settings (Macros) -->
+        <div id="view-macros" style="display:none;">
+        <div class="admin-content-header">
+          <div>
+            <div style="font-size:12px;color:#888;margin-bottom:4px;" id="macros-mailbox-label">Support Mailbox</div>
+            <div class="admin-content-title">Macros</div>
+            <div class="admin-content-desc">Predefined action bundles agents can apply with a single click.</div>
+          </div>
+          <button class="btn-primary" onclick="openCreateModal()">＋ Add Macro</button>
+        </div>
+
+        <div class="tab-row">
+          <div class="tab-item active">Active</div>
+          <div class="tab-item">Inactive</div>
+        </div>
+
+        <div class="macros-toolbar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Search macros..." onkeyup="filterMacros(this.value)">
+          </div>
+          <select class="form-select" style="width:auto;font-size:13px;">
+            <option>All types</option>
+            <option>Shared</option>
+            <option>Personal</option>
+          </select>
+        </div>
+
+        <div class="macros-count" id="macros-count">4 active macros</div>
+
+        <table class="macros-table" id="macros-table">
+          <thead>
+            <tr>
+              <th>NAME</th>
+              <th>ACTIONS</th>
+              <th>VISIBILITY</th>
+              <th>CREATED BY</th>
+              <th>USAGE (7d)</th>
+              <th>ACTIVE</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="macros-tbody">
+            <tr>
+              <td><span class="macro-name">VIP Escalation</span></td>
+              <td><span class="actions-preview">Assign → Sarah K • Tag: VIP • Priority: Urgent</span></td>
+              <td><span class="badge-shared">Shared</span></td>
+              <td>Admin</td>
+              <td><span class="usage-num">23</span></td>
+              <td><button class="toggle" onclick="this.classList.toggle('off')"></button></td>
+              <td>
+                <div class="row-actions">
+                  <button class="icon-btn" onclick="openEditModal(this)">✏️ Edit</button>
+                  <button class="icon-btn del" onclick="deleteMacro(this)">🗑 Delete</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><span class="macro-name">Billing Query</span></td>
+              <td><span class="actions-preview">Assign → Jake W • Tag: Billing • Status: Pending</span></td>
+              <td><span class="badge-shared">Shared</span></td>
+              <td>Admin</td>
+              <td><span class="usage-num">41</span></td>
+              <td><button class="toggle" onclick="this.classList.toggle('off')"></button></td>
+              <td>
+                <div class="row-actions">
+                  <button class="icon-btn" onclick="openEditModal(this)">✏️ Edit</button>
+                  <button class="icon-btn del" onclick="deleteMacro(this)">🗑 Delete</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><span class="macro-name">Close & Resolved</span></td>
+              <td><span class="actions-preview">Status: Closed • Tag: Resolved</span></td>
+              <td><span class="badge-shared">Shared</span></td>
+              <td>Admin</td>
+              <td><span class="usage-num">87</span></td>
+              <td><button class="toggle" onclick="this.classList.toggle('off')"></button></td>
+              <td>
+                <div class="row-actions">
+                  <button class="icon-btn" onclick="openEditModal(this)">✏️ Edit</button>
+                  <button class="icon-btn del" onclick="deleteMacro(this)">🗑 Delete</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><span class="macro-name">My Quick Assign</span></td>
+              <td><span class="actions-preview">Assign → Me • Status: Open</span></td>
+              <td><span class="badge-personal">Personal</span></td>
+              <td>Jake W</td>
+              <td><span class="usage-num">5</span></td>
+              <td><button class="toggle" onclick="this.classList.toggle('off')"></button></td>
+              <td>
+                <div class="row-actions">
+                  <button class="icon-btn" onclick="openEditModal(this)">✏️ Edit</button>
+                  <button class="icon-btn del" onclick="deleteMacro(this)">🗑 Delete</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        </div><!-- end view-macros -->
+
+        <!-- VIEW C: Other sub-nav pages (placeholder) -->
+        <div id="view-placeholder" style="display:none;">
+          <div class="admin-content-title" id="placeholder-title" style="margin-bottom:8px;"></div>
+          <div style="margin-top:40px;text-align:center;color:#bbb;">
+            <div style="font-size:48px;margin-bottom:12px;">🚧</div>
+            <div style="font-size:14px;">This section is outside the scope of this prototype.</div>
+          </div>
+        </div>
+
+      </div><!-- end admin-content -->
+    </div><!-- end admin-main -->
+  </div><!-- end admin-layout -->
+</div>
+
+<!-- ════════════════ SCREEN 2: AGENT / GMAIL ════════════════ -->
+<div class="screen active" id="screen-agent">
+  <div style="display:flex;flex-direction:column;width:100%;height:100%;background:#f6f8fc;">
+
+    <!-- Gmail Top Bar -->
+    <div style="background:#fff;border-bottom:1px solid #e0e0e0;height:56px;display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;position:relative;">
+      <span style="font-size:24px;cursor:pointer;" onclick="agentGoBack()">☰</span>
+      <span style="font-size:22px;color:#4285f4;font-weight:300;letter-spacing:-1px;">M</span><span style="font-size:18px;color:#5f6368;">ail</span>
+      <div style="flex:1;max-width:640px;background:#eaf1fb;border-radius:24px;padding:8px 16px;display:flex;align-items:center;gap:8px;margin:0 16px;">
+        <span style="color:#5f6368;">🔍</span>
+        <input style="border:none;outline:none;background:none;font-size:14px;width:100%;color:#333;" placeholder="Search mail">
+      </div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:10px;">
+        <span style="font-size:13px;background:#f28b00;color:#fff;border-radius:12px;padding:3px 12px;font-weight:600;">● Active</span>
+        <span style="font-size:20px;cursor:pointer;color:#5f6368;">❓</span>
+        <span style="font-size:20px;cursor:pointer;color:#5f6368;">⚙️</span>
+        <!-- Hiver bee icon -->
+        <div style="position:relative;">
+          <div onclick="toggleHiverMenu()" id="hiver-bee-icon" style="width:32px;height:32px;background:#f28b00;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700;color:#fff;font-size:14px;user-select:none;" title="Hiver Settings">h</div>
+          <!-- Hiver dropdown -->
+          <div id="hiver-menu" style="display:none;position:absolute;right:0;top:40px;background:#fff;border-radius:10px;box-shadow:0 4px 24px rgba(0,0,0,0.18);min-width:260px;z-index:200;overflow:hidden;">
+            <div style="padding:14px 16px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;gap:10px;">
+              <div style="width:36px;height:36px;background:#4285f4;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;">V</div>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:#222;">p19vikashk@iimidr.ac.in</div>
+                <div style="font-size:11px;color:#f28b00;font-weight:500;">TRIAL Plan</div>
+              </div>
+              <button style="margin-left:auto;background:#f28b00;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">UPGRADE</button>
+            </div>
+            <div onclick="switchScreen('admin', true);closeHiverMenu();" style="padding:11px 16px;font-size:13px;color:#333;cursor:pointer;display:flex;align-items:center;gap:10px;" onmouseover="this.style.background='#f5f5f5'" onmouseout="this.style.background=''">
+              <span>⚙️</span> Admin Panel <span style="margin-left:auto;font-size:11px;color:#aaa;">iimidr.ac.in</span>
+            </div>
+            <div style="padding:11px 16px;font-size:13px;color:#333;cursor:pointer;display:flex;align-items:center;gap:10px;" onmouseover="this.style.background='#f5f5f5'" onmouseout="this.style.background=''">
+              <span>👤</span> My settings
+            </div>
+            <div style="padding:11px 16px;font-size:13px;color:#333;cursor:pointer;display:flex;align-items:center;gap:10px;" onmouseover="this.style.background='#f5f5f5'" onmouseout="this.style.background=''">
+              <span>🎁</span> Product updates
+            </div>
+            <div style="padding:11px 16px;font-size:13px;color:#333;cursor:pointer;display:flex;align-items:center;gap:10px;" onmouseover="this.style.background='#f5f5f5'" onmouseout="this.style.background=''">
+              <span>❓</span> Help center
+            </div>
+            <div style="padding:11px 16px;font-size:13px;color:#333;cursor:pointer;display:flex;align-items:center;gap:10px;" onmouseover="this.style.background='#f5f5f5'" onmouseout="this.style.background=''">
+              <span>💬</span> Instant Chat Support (24x7)
+            </div>
+            <div style="padding:10px 16px;border-top:1px solid #f0f0f0;font-size:11px;color:#aaa;display:flex;align-items:center;justify-content:space-between;">
+              <span>Version 145.5 | 7.5.33</span>
+              <div style="width:20px;height:20px;background:#f28b00;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:10px;">h</div>
+            </div>
+          </div>
+        </div>
+        <div style="width:32px;height:32px;border-radius:50%;background:#4285f4;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;cursor:pointer;">V</div>
+      </div>
+    </div>
+
+    <!-- Gmail body -->
+    <div style="display:flex;flex:1;overflow:hidden;">
+
+      <!-- Left nav -->
+      <div style="width:220px;background:#fff;padding:8px 0;flex-shrink:0;border-right:1px solid #e8eaed;overflow-y:auto;">
+        <button class="compose-btn">✏️ Compose</button>
+        <div class="gmail-nav-item">📥 Inbox <span class="gmail-nav-count">805</span></div>
+        <div class="gmail-nav-item">⭐ Starred</div>
+        <div class="gmail-nav-item">🕐 Snoozed</div>
+        <div class="gmail-nav-item">📤 Sent</div>
+        <div class="gmail-nav-item">📝 Drafts</div>
+        <div class="gmail-section-label">Support</div>
+        <div class="gmail-nav-item">Unassigned</div>
+        <div class="gmail-nav-item active" id="nav-mine">Mine <span class="gmail-nav-count">3</span></div>
+        <div class="gmail-nav-item">Team <span class="gmail-nav-count">7</span></div>
+        <div class="gmail-nav-item">All views</div>
+        <div class="gmail-nav-item">Tags</div>
+        <div class="gmail-section-label" style="margin-top:8px;">Hiver</div>
+        <div class="gmail-nav-item">📧 Email Templates</div>
+        <div class="gmail-nav-item">👤 Contacts</div>
+      </div>
+
+      <!-- Main area: LIST VIEW or EMAIL VIEW -->
+      <div style="flex:1;overflow:hidden;display:flex;flex-direction:column;">
+
+        <!-- ── EMAIL LIST VIEW ── -->
+        <div id="agent-list-view" style="display:flex;flex-direction:column;height:100%;">
+          <div style="background:#fff;border-bottom:1px solid #e0e0e0;padding:10px 16px;display:flex;align-items:center;gap:8px;">
+            <span style="font-size:16px;color:#888;">📬</span>
+            <span style="font-size:15px;font-weight:500;color:#333;">Support — Mine</span>
+            <span style="font-size:12px;color:#888;margin-left:4px;">(3)</span>
+          </div>
+          <div style="overflow-y:auto;flex:1;background:#fff;">
+            <div class="conv-item unread" onclick="openEmail(1)" style="cursor:pointer;">
+              <div class="conv-avatar" style="background:#4285f4;">G</div>
+              <div class="conv-info">
+                <div class="conv-row1"><span class="conv-sender">Glen Padua</span><span class="conv-time">10:07 AM</span></div>
+                <div class="conv-subject">Query regarding my latest invoice</div>
+                <div class="conv-preview">Hey team, I have a query regarding my invoice this month...</div>
+                <div class="conv-tags"><span class="conv-tag">Billing</span></div>
+              </div>
+            </div>
+            <div class="conv-item unread" onclick="openEmail(2)" style="cursor:pointer;">
+              <div class="conv-avatar" style="background:#34a853;">A</div>
+              <div class="conv-info">
+                <div class="conv-row1"><span class="conv-sender">Alice Chen</span><span class="conv-time">9:41 AM</span></div>
+                <div class="conv-subject">Premium account renewal issue</div>
+                <div class="conv-preview">Our enterprise subscription is expiring next week and...</div>
+                <div class="conv-tags"><span class="conv-tag">Enterprise</span></div>
+              </div>
+            </div>
+            <div class="conv-item" onclick="openEmail(3)" style="cursor:pointer;">
+              <div class="conv-avatar" style="background:#ea4335;">R</div>
+              <div class="conv-info">
+                <div class="conv-row1"><span class="conv-sender">Ravi Sharma</span><span class="conv-time">Yesterday</span></div>
+                <div class="conv-subject">Can't access my account</div>
+                <div class="conv-preview">I've been locked out since last night, reset emails not arriving...</div>
+                <div class="conv-tags"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── EMAIL OPEN VIEW ── -->
+        <div id="agent-email-view" style="display:none;flex:1;flex-direction:row;height:100%;overflow:hidden;">
+
+          <!-- Email content -->
+          <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;background:#fff;">
+            <!-- Email toolbar -->
+            <div style="padding:8px 12px;border-bottom:1px solid #e0e0e0;display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <button onclick="agentGoBack()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#5f6368;padding:4px 8px;" title="Back to list">←</button>
+              <span style="font-size:13px;color:#888;">Support — Mine</span>
+              <div style="margin-left:auto;display:flex;gap:4px;">
+                <button style="background:none;border:none;font-size:18px;cursor:pointer;color:#5f6368;" title="Archive">📁</button>
+                <button style="background:none;border:none;font-size:18px;cursor:pointer;color:#5f6368;" title="Delete">🗑</button>
+                <button style="background:none;border:none;font-size:18px;cursor:pointer;color:#5f6368;" title="Mark unread">✉️</button>
+              </div>
+            </div>
+            <!-- Subject + tags -->
+            <div style="padding:16px 20px 8px;border-bottom:1px solid #f0f0f0;flex-shrink:0;">
+              <div style="font-size:20px;font-weight:500;color:#222;margin-bottom:8px;" id="email-subject">Query regarding my latest invoice</div>
+              <div id="email-tags" style="display:flex;gap:6px;flex-wrap:wrap;">
+                <span class="email-tag">Hiver-support</span>
+                <span class="email-tag">Billing</span>
+              </div>
+            </div>
+            <!-- Email body -->
+            <div style="flex:1;overflow-y:auto;padding:16px 20px;">
+              <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;">
+                <div class="conv-avatar" id="email-avatar" style="background:#4285f4;flex-shrink:0;">G</div>
+                <div style="flex:1;">
+                  <div style="font-size:14px;font-weight:600;color:#222;" id="email-from">Glen Padua</div>
+                  <div style="font-size:12px;color:#888;" id="email-from-addr">&lt;glen@ampuverse.com&gt; → to support</div>
+                  <div style="font-size:14px;color:#333;line-height:1.7;margin-top:12px;" id="email-text">
+                    Hey team,<br><br>
+                    I have a query regarding my latest invoice, specifically about a charge that appeared this month. I'm not sure what this charge is for, as it wasn't mentioned in our previous conversation.<br><br>
+                    Could someone clarify this for me, please?
+                  </div>
+                  <div style="margin-top:14px;padding-top:12px;border-top:1px solid #eee;font-size:13px;color:#888;" id="email-sig">
+                    Best,<br>Glen Padua<br>Operations Specialist, Ampuverse
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Reply bar -->
+            <div style="padding:12px 20px;border-top:1px solid #e0e0e0;display:flex;gap:8px;flex-shrink:0;">
+              <button class="reply-btn">↩ Reply</button>
+              <button class="reply-btn">↩ Reply all</button>
+              <button class="reply-btn">→ Forward</button>
+              <button class="reply-btn" style="color:#f28b00;border-color:#f28b00;">💬 Share in chat</button>
+            </div>
+          </div>
+
+          <!-- Collapsed Hiver icon strip (always visible when email is open) -->
+          <div style="width:40px;border-left:1px solid #e0e0e0;background:#f8f9fa;display:flex;flex-direction:column;align-items:center;padding-top:12px;gap:6px;flex-shrink:0;position:relative;">
+            <div onclick="toggleHiverPanel()" id="hiver-panel-toggle" title="Hiver — Tags, Status, Macros"
+              style="width:28px;height:28px;background:#f28b00;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;font-weight:700;color:#fff;">h</div>
+            <div style="width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#888;" title="Person">👤</div>
+            <div style="width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#888;" title="Analytics">📊</div>
+          </div>
+
+          <!-- Hiver right sidebar -->
+          <div id="hiver-right-panel" style="width:260px;border-left:1px solid #e0e0e0;background:#fff;display:none;flex-direction:column;flex-shrink:0;overflow:hidden;">
+            <!-- Sidebar top icons -->
+            <div style="display:flex;border-bottom:1px solid #e0e0e0;background:#fafafa;">
+              <div class="hiver-tab active" style="flex:1;">✉️</div>
+              <div class="hiver-tab" style="flex:1;">📋</div>
+              <div class="hiver-tab" style="flex:1;">🏷</div>
+              <div class="hiver-tab" style="flex:1;">🧩</div>
+              <div class="hiver-tab" style="flex:1;">🔗</div>
+            </div>
+            <div style="flex:1;overflow-y:auto;padding:12px;">
+
+              <!-- Mailbox label -->
+              <div style="font-size:13px;font-weight:600;color:#333;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;">
+                Support
+              </div>
+
+              <!-- Assigned to -->
+              <div class="hiver-field">
+                <div class="hiver-field-label">Assigned to</div>
+                <div class="hiver-field-value" id="sidebar-assignee">
+                  <span>👤 <span id="assignee-name">Jake Williams</span></span>
+                  <span style="color:#aaa;">▾</span>
+                </div>
+              </div>
+
+              <!-- Status -->
+              <div class="hiver-field">
+                <div class="hiver-field-label">Status</div>
+                <div class="hiver-field-value status-open" id="sidebar-status">
+                  <span>● <span id="status-name">Open</span></span>
+                  <span>▾</span>
+                </div>
+              </div>
+
+              <!-- Tags -->
+              <div class="hiver-field">
+                <div class="hiver-field-label">Tags</div>
+                <div class="hiver-tags" id="sidebar-tags">
+                  <span class="tag-chip">Billing <span class="remove">✕</span></span>
+                </div>
+              </div>
+
+              <!-- Priority custom field -->
+              <div class="hiver-field">
+                <div class="hiver-field-label">Priority</div>
+                <div class="hiver-field-value" id="sidebar-priority">
+                  <span>— <span id="priority-name">Not set</span></span>
+                  <span style="color:#aaa;">▾</span>
+                </div>
+              </div>
+
+              <hr class="hiver-divider">
+
+              <!-- ⚡ RUN MACRO -->
+              <div class="macro-section">
+                <div class="macro-section-header">
+                  <span class="macro-section-title">⚡ Macros</span>
+                </div>
+                <div style="position:relative;">
+                  <button class="macro-run-btn" id="macro-run-btn" onclick="toggleMacroDropdown()">
+                    <span><span class="lightning">⚡</span> Run Macro</span>
+                    <span style="color:#aaa;font-size:12px;">▾</span>
+                  </button>
+                  <div class="macro-dropdown" id="macro-dropdown">
+                    <div class="macro-search-box">
+                      <input class="macro-search-input" type="text" placeholder="Search macros..." oninput="filterDropdown(this.value)">
+                    </div>
+                    <div id="macro-list">
+                      <div class="macro-group-label">Personal</div>
+                      <div class="macro-option" onclick="applyMacro('My Quick Assign',['Assign → Me','Status: Open'])">
+                        <div class="macro-option-name">My Quick Assign</div>
+                        <div class="macro-option-actions">Assign → Me • Status: Open</div>
+                        <div class="macro-tooltip"><div class="tooltip-title">My Quick Assign</div><div class="tooltip-action">👤 Assign to: Me</div><div class="tooltip-action">🔄 Status → Open</div></div>
+                      </div>
+                      <!-- Disabled macro example -->
+                      <div class="macro-option" onclick="warnMacroDisabled('Old Escalation')" style="opacity:0.5;cursor:not-allowed;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;">
+                          <div class="macro-option-name" style="color:#aaa;">Old Escalation</div>
+                          <span style="font-size:10px;background:#f0f0f0;color:#999;border-radius:4px;padding:1px 6px;font-weight:600;">Inactive</span>
+                        </div>
+                        <div class="macro-option-actions">Assign → Tom • Tag: Escalated</div>
+                      </div>
+                      <div class="macro-group-label">Shared</div>
+                      <div class="macro-option" onclick="applyMacro('VIP Escalation',['Assign → Sarah K','Tag: VIP','Priority: Urgent'])">
+                        <div class="macro-option-name">VIP Escalation</div>
+                        <div class="macro-option-actions">Assign → Sarah K • Tag: VIP • Priority: Urgent</div>
+                        <div class="macro-tooltip"><div class="tooltip-title">VIP Escalation</div><div class="tooltip-action">👤 Assign to: Sarah K</div><div class="tooltip-action">🏷 Add tag: VIP</div><div class="tooltip-action">⚑ Priority → Urgent</div></div>
+                      </div>
+                      <div class="macro-option" onclick="applyMacro('Billing Query',['Assign → Jake W','Tag: Billing','Status: Pending'])">
+                        <div class="macro-option-name">Billing Query</div>
+                        <div class="macro-option-actions">Assign → Jake W • Tag: Billing • Status: Pending</div>
+                        <div class="macro-tooltip"><div class="tooltip-title">Billing Query</div><div class="tooltip-action">👤 Assign to: Jake W</div><div class="tooltip-action">🏷 Add tag: Billing</div><div class="tooltip-action">🔄 Status → Pending</div></div>
+                      </div>
+                      <div class="macro-option" onclick="applyMacro('Close & Resolved',['Status: Closed','Tag: Resolved'])">
+                        <div class="macro-option-name">Close & Resolved</div>
+                        <div class="macro-option-actions">Status: Closed • Tag: Resolved</div>
+                        <div class="macro-tooltip"><div class="tooltip-title">Close & Resolved</div><div class="tooltip-action">🔄 Status → Closed</div><div class="tooltip-action">🏷 Add tag: Resolved</div></div>
+                      </div>
+                      <!-- Deleted macro example -->
+                      <div class="macro-option" onclick="warnMacroDeleted('Legacy VIP')" style="opacity:0.4;cursor:not-allowed;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;">
+                          <div class="macro-option-name" style="color:#aaa;text-decoration:line-through;">Legacy VIP</div>
+                          <span style="font-size:10px;background:#fde8e6;color:#d93025;border-radius:4px;padding:1px 6px;font-weight:600;">Deleted</span>
+                        </div>
+                        <div class="macro-option-actions">Assign → John • Tag: VIP</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <hr class="hiver-divider">
+
+              <!-- Notes & Activity -->
+              <div class="activity-section">
+                <div class="activity-header">
+                  <span class="activity-title">Notes and Activity</span>
+                  <span style="font-size:11px;color:#888;cursor:pointer;">↗</span>
+                </div>
+                <div style="border:1px solid #e0e0e0;border-radius:6px;padding:8px;margin-bottom:10px;">
+                  <input style="width:100%;border:none;outline:none;font-size:12px;color:#999;" placeholder="Add a note...">
+                  <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:6px;">
+                    <span style="font-size:16px;cursor:pointer;color:#888;">@</span>
+                    <span style="font-size:16px;cursor:pointer;color:#888;">😊</span>
+                    <span style="font-size:16px;cursor:pointer;color:#888;">📎</span>
+                    <span style="font-size:16px;cursor:pointer;color:#888;">👤</span>
+                  </div>
+                </div>
+                <div id="activity-log">
+                  <div class="activity-item" style="border-left:3px solid #f28b00;padding-left:8px;background:#fff8f0;border-radius:0 4px 4px 0;">
+                    <span class="activity-icon">⚡</span>
+                    <div>
+                      <div class="activity-text"><strong>Macro 'Billing Query' applied</strong> by Jake Williams</div>
+                      <div style="font-size:11px;color:#666;margin-top:2px;">
+                        👤 Assigned to: Jake Williams &nbsp;·&nbsp; 🏷 Tag added: Billing &nbsp;·&nbsp; 🔄 Status → Pending
+                      </div>
+                      <div class="activity-time">Today, 10:09 AM</div>
+                    </div>
+                  </div>
+                  <div class="activity-item">
+                    <span class="activity-icon">🤖</span>
+                    <div><div class="activity-text">Auto-assign to Jake... automation triggered: applied Billing tag.</div><div class="activity-time">Today, 10:07 AM</div></div>
+                  </div>
+                  <div class="activity-item">
+                    <span class="activity-icon">📬</span>
+                    <div><div class="activity-text">New conversation received in Support.</div><div class="activity-time">Today, 10:07 AM</div></div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div><!-- end email open view -->
+
+      </div><!-- end main area -->
+    </div><!-- end gmail body -->
+  </div>
+</div>
+
+<!-- ════════════════ SCREEN 3: SAVE AS MACRO ════════════════ -->
+<div class="screen" id="screen-save">
+  <div class="save-macro-layout">
+    <div class="save-macro-bg">
+      <!-- Simulated email area -->
+      <div class="save-macro-demo-email">
+        <h3>📧 Alice Chen — Premium account renewal issue</h3>
+        <p style="font-size:13px;color:#555;margin-bottom:16px;">Agent manually performed these actions on the conversation:</p>
+
+        <div class="action-taken">✅ Assigned to: Sarah K (Senior Agent)</div>
+        <div class="action-taken">✅ Tag added: VIP</div>
+        <div class="action-taken">✅ Priority set to: Urgent</div>
+        <div class="action-taken">✅ Status changed to: Open</div>
+
+        <p style="font-size:12px;color:#aaa;margin-top:16px;">↑ Hiver detected 4 actions performed in quick succession...</p>
+      </div>
+
+      <!-- Hiver sidebar (static for this screen) -->
+      <div class="hiver-sidebar" style="border-left:1px solid #e0e0e0;">
+        <div class="hiver-sidebar-tabs">
+          <div class="hiver-tab active">✉️</div>
+          <div class="hiver-tab">📋</div>
+          <div class="hiver-tab">🏷</div>
+        </div>
+        <div class="hiver-panel">
+          <div class="hiver-mailbox-name">Support</div>
+          <div class="hiver-field">
+            <div class="hiver-field-label">Assigned to</div>
+            <div class="hiver-field-value">👤 Sarah K ▾</div>
+          </div>
+          <div class="hiver-field">
+            <div class="hiver-field-label">Status</div>
+            <div class="hiver-field-value status-open">🟢 Open ▾</div>
+          </div>
+          <div class="hiver-field">
+            <div class="hiver-field-label">Tags</div>
+            <div class="hiver-tags"><span class="tag-chip">VIP</span></div>
+          </div>
+          <div class="hiver-field">
+            <div class="hiver-field-label">Priority</div>
+            <div class="hiver-field-value">⚑ Urgent ▾</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Save prompt -->
+    <div class="save-prompt" id="save-prompt">
+      <div class="save-prompt-icon">⚡</div>
+      <div class="save-prompt-text">
+        <div class="save-prompt-title">Save as Macro?</div>
+        <div class="save-prompt-sub">You just performed 4 actions. Save them as a reusable macro.</div>
+      </div>
+      <div class="save-prompt-actions">
+        <button class="btn-secondary" onclick="dismissPrompt()">Dismiss</button>
+        <button class="btn-primary" onclick="openSlidein()">Save as Macro</button>
+      </div>
+    </div>
+
+    <!-- Slide-in panel -->
+    <div class="slidein-panel" id="slidein-panel">
+      <div class="slidein-header">
+        <span class="slidein-title">⚡ Save as Macro</span>
+        <button class="modal-close" onclick="closeSlidein()">✕</button>
+      </div>
+      <div class="slidein-body">
+        <div class="form-group">
+          <label class="form-label">Macro Name *</label>
+          <input class="form-input" type="text" placeholder="e.g. VIP Escalation" value="VIP Escalation">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Actions (pre-filled from your recent actions)</label>
+          <div class="prefilled-action"><span class="action-icon">👤</span> Assign to: Sarah K</div>
+          <div class="prefilled-action"><span class="action-icon">🏷</span> Add tag: VIP</div>
+          <div class="prefilled-action"><span class="action-icon">⚑</span> Set Priority: Urgent</div>
+          <div class="prefilled-action"><span class="action-icon">🔄</span> Set Status: Open</div>
+          <button class="add-action-btn" style="margin-top:8px;">＋ Add another action</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Visibility</label>
+          <div class="visibility-options">
+            <div class="visibility-opt selected" onclick="selectVisibility(this)">
+              <div class="visibility-opt-title">🔒 Personal</div>
+              <div class="visibility-opt-desc">Only visible to you</div>
+            </div>
+            <div class="visibility-opt" onclick="selectVisibility(this)" style="opacity:0.5;">
+              <div class="visibility-opt-title">👥 Shared</div>
+              <div class="visibility-opt-desc">Contact admin to share</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slidein-footer">
+        <button class="btn-secondary" onclick="closeSlidein()">Cancel</button>
+        <button class="btn-primary" onclick="saveMacroFromSlidein()">💾 Save Macro</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE MACRO MODAL -->
+<div class="modal-overlay" id="create-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">⚡ Add Macro — Support Mailbox</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Macro Name *</label>
+        <input class="form-input" type="text" id="macro-name-input" placeholder="e.g. VIP Escalation">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Actions *</label>
+        <div class="actions-builder" id="actions-builder">
+          <div class="action-row">
+            <select class="form-select" onchange="updateValueSelect(this)">
+              <option>Select action…</option>
+              <option>Assign to</option>
+              <option>Set Status</option>
+              <option>Add Tag</option>
+              <option>Remove Tag</option>
+              <option>Set Priority</option>
+              <option>Set Custom Field</option>
+            </select>
+            <select class="form-select value-select">
+              <option>Select value…</option>
+            </select>
+            <button class="remove-action" onclick="removeAction(this)">✕</button>
+          </div>
+        </div>
+        <button class="add-action-btn" onclick="addAction()">＋ Add Action</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Visibility</label>
+        <div class="visibility-options">
+          <div class="visibility-opt selected" id="vis-shared" onclick="selectVisAdmin('shared')">
+            <div class="visibility-opt-title">👥 Shared</div>
+            <div class="visibility-opt-desc">All agents in this mailbox</div>
+          </div>
+          <div class="visibility-opt" id="vis-personal" onclick="selectVisAdmin('personal')">
+            <div class="visibility-opt-title">🔒 Personal</div>
+            <div class="visibility-opt-desc">Only you</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveMacro()">Save Macro</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span>⚡</span>
+  <span id="toast-msg">Macro applied successfully</span>
+  <button class="toast-undo" onclick="undoMacro()">Undo</button>
+</div>
+
+<script>
+// ── Init ──
+document.addEventListener('DOMContentLoaded', () => {
+  showAdminView('inboxes');
+  // Mark agent tab as active on load
+  document.querySelectorAll('.screen-tab')[1].classList.add('active');
+});
+
+// ── Screen switching ──
+function switchScreen(name, fromDropdown) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.screen-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  if (!fromDropdown) event.target.classList.add('active');
+  else {
+    // Highlight the admin tab when navigating from dropdown
+    if (name === 'admin') document.querySelectorAll('.screen-tab')[0].classList.add('active');
+  }
+  if (name === 'admin') showAdminView('inboxes');
+}
+
+// ── Admin navigation ──
+function showAdminView(view) {
+  document.getElementById('view-inboxes').style.display = view === 'inboxes' ? '' : 'none';
+  document.getElementById('view-macros').style.display = view === 'macros' ? '' : 'none';
+  document.getElementById('view-placeholder').style.display = view === 'placeholder' ? '' : 'none';
+  document.getElementById('admin-sub-nav').style.display = view === 'inboxes' ? 'none' : '';
+}
+
+function openMailbox(name, email) {
+  document.getElementById('sub-nav-mailbox-name').textContent = name;
+  document.getElementById('sub-nav-mailbox-email').textContent = email;
+  // Reset sub-nav active state to Macros
+  document.querySelectorAll('.sub-nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('sub-nav-macros').classList.add('active');
+  showAdminView('macros');
+  // Update macros heading to show mailbox name
+  document.getElementById('macros-mailbox-label').textContent = name + ' Mailbox';
+}
+
+function showSubNav(el) {
+  document.querySelectorAll('.sub-nav-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  const label = el.textContent.replace('NEW','').replace('Updated','').trim();
+  if (label === 'Macros') {
+    showAdminView('macros');
+  } else {
+    document.getElementById('placeholder-title').textContent = label;
+    showAdminView('placeholder');
+  }
+}
+
+// ── Admin modal ──
+let editingRow = null;
+
+function openCreateModal() {
+  editingRow = null;
+  document.getElementById('modal-title').textContent = '⚡ Add Macro — Support Mailbox';
+  document.getElementById('macro-name-input').value = '';
+  document.getElementById('actions-builder').innerHTML = `
+    <div class="action-row">
+      <select class="form-select" onchange="updateValueSelect(this)">
+        <option>Select action…</option>
+        <option>Assign to</option>
+        <option>Set Status</option>
+        <option>Add Tag</option>
+        <option>Remove Tag</option>
+        <option>Set Priority</option>
+        <option>Set Custom Field</option>
+      </select>
+      <select class="form-select value-select"><option>Select value…</option></select>
+      <button class="remove-action" onclick="removeAction(this)">✕</button>
+    </div>`;
+  selectVisAdmin('shared');
+  document.getElementById('create-modal').classList.add('show');
+}
+
+function openEditModal(btn) {
+  const row = btn.closest('tr');
+  editingRow = row;
+  const name = row.querySelector('.macro-name').textContent;
+  const actionsText = row.querySelector('.actions-preview').textContent;
+  const isShared = !!row.querySelector('.badge-shared');
+
+  document.getElementById('modal-title').textContent = '✏️ Edit Macro — ' + name;
+  document.getElementById('macro-name-input').value = name;
+  selectVisAdmin(isShared ? 'shared' : 'personal');
+
+  // Pre-fill action rows from the actions preview text
+  const builder = document.getElementById('actions-builder');
+  builder.innerHTML = '';
+  actionsText.split('•').map(s => s.trim()).forEach(part => {
+    const [action, ...rest] = part.split(/[:→]/);
+    const value = rest.join('').trim();
+    const row = document.createElement('div');
+    row.className = 'action-row';
+    row.innerHTML = `
+      <select class="form-select" onchange="updateValueSelect(this)">
+        <option>Select action…</option>
+        <option>Assign to</option>
+        <option>Set Status</option>
+        <option>Add Tag</option>
+        <option>Remove Tag</option>
+        <option>Set Priority</option>
+        <option>Set Custom Field</option>
+      </select>
+      <select class="form-select value-select"><option>${value || 'Select value…'}</option></select>
+      <button class="remove-action" onclick="removeAction(this)">✕</button>`;
+    builder.appendChild(row);
+  });
+
+  document.getElementById('create-modal').classList.add('show');
+}
+
+function closeModal() {
+  editingRow = null;
+  document.getElementById('create-modal').classList.remove('show');
+}
+
+function deleteMacro(btn) {
+  const row = btn.closest('tr');
+  const name = row.querySelector('.macro-name').textContent;
+  if (!confirm('Delete macro "' + name + '"? This cannot be undone.')) return;
+  row.style.transition = 'opacity 0.2s';
+  row.style.opacity = '0';
+  setTimeout(() => {
+    row.remove();
+    const total = document.querySelectorAll('#macros-tbody tr').length;
+    document.getElementById('macros-count').textContent = total + ' active macro' + (total !== 1 ? 's' : '');
+  }, 200);
+  showToast('Macro "' + name + '" deleted');
+}
+
+function addAction() {
+  const builder = document.getElementById('actions-builder');
+  const row = document.createElement('div');
+  row.className = 'action-row';
+  row.innerHTML = `
+    <select class="form-select" onchange="updateValueSelect(this)">
+      <option>Select action…</option>
+      <option>Assign to</option>
+      <option>Set Status</option>
+      <option>Add Tag</option>
+      <option>Remove Tag</option>
+      <option>Set Priority</option>
+      <option>Set Custom Field</option>
+    </select>
+    <select class="form-select value-select"><option>Select value…</option></select>
+    <button class="remove-action" onclick="removeAction(this)">✕</button>
+  `;
+  builder.appendChild(row);
+}
+
+function removeAction(btn) {
+  const rows = document.querySelectorAll('#actions-builder .action-row');
+  if (rows.length > 1) btn.closest('.action-row').remove();
+}
+
+function updateValueSelect(sel) {
+  const val = sel.value;
+  const valueSelect = sel.nextElementSibling;
+  const opts = {
+    'Assign to': ['Jake Williams', 'Sarah K', 'Mike T', 'Unassigned'],
+    'Set Status': ['Open', 'Pending', 'Closed'],
+    'Add Tag': ['Billing', 'VIP', 'Urgent', 'Bug', 'Feature Request', 'Resolved'],
+    'Remove Tag': ['Billing', 'VIP', 'Urgent', 'Bug', 'Resolved'],
+    'Set Priority': ['Urgent', 'High', 'Medium', 'Low'],
+    'Set Custom Field': ['Priority: Low', 'Priority: Medium', 'Priority: High', 'Priority: Urgent'],
+  };
+  valueSelect.innerHTML = '<option>Select value…</option>';
+  (opts[val] || []).forEach(o => {
+    const opt = document.createElement('option');
+    opt.textContent = o;
+    valueSelect.appendChild(opt);
+  });
+}
+
+function selectVisAdmin(type) {
+  document.getElementById('vis-shared').classList.toggle('selected', type === 'shared');
+  document.getElementById('vis-personal').classList.toggle('selected', type === 'personal');
+}
+
+function saveMacro() {
+  const name = document.getElementById('macro-name-input').value.trim();
+  if (!name) { alert('Please enter a macro name'); return; }
+
+  // Collect actions
+  const rows = document.querySelectorAll('#actions-builder .action-row');
+  const actionParts = [];
+  rows.forEach(row => {
+    const selects = row.querySelectorAll('select');
+    const action = selects[0].value;
+    const value = selects[1].value;
+    if (action !== 'Select action…' && value !== 'Select value…') {
+      actionParts.push(action + ': ' + value);
+    }
+  });
+  const actionsText = actionParts.length ? actionParts.join(' • ') : '—';
+
+  const isShared = document.getElementById('vis-shared').classList.contains('selected');
+  const visLabel = isShared
+    ? '<span class="badge-shared">Shared</span>'
+    : '<span class="badge-personal">Personal</span>';
+
+  if (editingRow) {
+    // UPDATE existing row
+    editingRow.querySelector('.macro-name').textContent = name;
+    editingRow.querySelector('.actions-preview').textContent = actionsText;
+    editingRow.cells[2].innerHTML = visLabel;
+    editingRow.style.background = '#fffbe6';
+    setTimeout(() => editingRow.style.background = '', 800);
+    closeModal();
+    showToast('Macro "' + name + '" updated');
+  } else {
+    // CREATE new row
+    const tbody = document.getElementById('macros-tbody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="macro-name">${name}</span></td>
+      <td><span class="actions-preview">${actionsText}</span></td>
+      <td>${visLabel}</td>
+      <td>Admin</td>
+      <td><span class="usage-num">0</span></td>
+      <td><button class="toggle" onclick="this.classList.toggle('off')"></button></td>
+      <td>
+        <div class="row-actions">
+          <button class="icon-btn" onclick="openEditModal(this)">✏️ Edit</button>
+          <button class="icon-btn del" onclick="deleteMacro(this)">🗑 Delete</button>
+        </div>
+      </td>`;
+    tbody.insertBefore(tr, tbody.firstChild);
+    const total = tbody.querySelectorAll('tr').length;
+    document.getElementById('macros-count').textContent = total + ' active macro' + (total !== 1 ? 's' : '');
+    closeModal();
+    showToast('Macro "' + name + '" created');
+  }
+}
+
+// ── Table filter ──
+function filterMacros(q) {
+  const rows = document.querySelectorAll('#macros-tbody tr');
+  let count = 0;
+  rows.forEach(row => {
+    const text = row.textContent.toLowerCase();
+    const show = text.includes(q.toLowerCase());
+    row.style.display = show ? '' : 'none';
+    if (show) count++;
+  });
+  document.getElementById('macros-count').textContent = count + ' active macro' + (count !== 1 ? 's' : '');
+}
+
+// ── Agent view ──
+const convData = {
+  1: { subject: 'Query regarding my latest invoice', from: 'Glen Padua', addr: 'glen@ampuverse.com', avatar: 'G', avatarBg: '#4285f4', tags: ['Hiver-support', 'Billing'], assignee: 'Jake Williams', status: 'Open', priority: 'Not set', text: 'Hey team,<br><br>I have a query regarding my latest invoice, specifically about a charge that appeared this month. I\'m not sure what this charge is for, as it wasn\'t mentioned in our previous conversation.<br><br>Could someone clarify this for me, please?', sig: 'Best,<br>Glen Padua<br>Operations Specialist, Ampuverse' },
+  2: { subject: 'Premium account renewal issue', from: 'Alice Chen', addr: 'alice@techcorp.com', avatar: 'A', avatarBg: '#34a853', tags: ['Hiver-support', 'Enterprise'], assignee: 'Jake Williams', status: 'Open', priority: 'High', text: 'Our enterprise subscription is expiring next week and we are having trouble with the renewal process. This is urgent for us as a premium customer.<br><br>Please escalate this.', sig: 'Alice Chen<br>Head of Operations, TechCorp' },
+  3: { subject: "Can't access my account", from: 'Ravi Sharma', addr: 'ravi@example.com', avatar: 'R', avatarBg: '#ea4335', tags: ['Hiver-support'], assignee: 'Unassigned', status: 'Open', priority: 'Not set', text: "I've been locked out of my account since last night. I cannot reset my password as the reset emails are not arriving. Please help urgently.", sig: 'Ravi Sharma' },
+};
+
+function openEmail(id) {
+  const d = convData[id];
+  document.getElementById('agent-list-view').style.display = 'none';
+  document.getElementById('agent-email-view').style.display = 'flex';
+  // Hide Hiver panel by default — user opens it via yellow icon
+  document.getElementById('hiver-right-panel').style.display = 'none';
+  document.getElementById('hiver-bee-icon').style.boxShadow = '';
+
+  // Reset macro button
+  const btn = document.getElementById('macro-run-btn');
+  btn.innerHTML = `<span><span class="lightning">⚡</span> Run Macro</span><span style="color:#aaa;font-size:12px;">▾</span>`;
+  btn.style.background = '';
+  btn.style.borderColor = '';
+
+  document.getElementById('email-subject').textContent = d.subject;
+  document.getElementById('email-from').textContent = d.from;
+  document.getElementById('email-from-addr').innerHTML = '&lt;' + d.addr + '&gt; → to support';
+  document.getElementById('email-avatar').textContent = d.avatar;
+  document.getElementById('email-avatar').style.background = d.avatarBg;
+  document.getElementById('email-text').innerHTML = d.text;
+  document.getElementById('email-sig').innerHTML = d.sig;
+  document.getElementById('email-tags').innerHTML = d.tags.map(t => `<span class="email-tag">${t}</span>`).join('');
+
+  // Reset sidebar
+  document.getElementById('assignee-name').textContent = d.assignee;
+  document.getElementById('status-name').textContent = d.status;
+  document.getElementById('sidebar-status').className = 'hiver-field-value ' + (d.status === 'Open' ? 'status-open' : d.status === 'Pending' ? 'status-pending' : '');
+  document.getElementById('sidebar-status').style.cssText = '';
+  document.getElementById('priority-name').textContent = d.priority;
+  document.getElementById('sidebar-priority').style.color = d.priority === 'Urgent' ? '#d93025' : '';
+  document.getElementById('sidebar-tags').innerHTML = d.tags.filter(t => !t.startsWith('Hiver')).map(t => `<span class="tag-chip">${t} <span class="remove">✕</span></span>`).join('') || '<span style="font-size:12px;color:#aaa;">No tags</span>';
+
+  // Reset activity log
+  document.getElementById('activity-log').innerHTML = `
+    <div class="activity-item"><span class="activity-icon">📬</span><div><div class="activity-text">New conversation received in Support.</div><div class="activity-time">Today</div></div></div>`;
+
+  closeMacroDropdown();
+}
+
+function agentGoBack() {
+  document.getElementById('agent-email-view').style.display = 'none';
+  document.getElementById('agent-list-view').style.display = 'flex';
+}
+
+// ── Hiver panel toggle (yellow bee icon) ──
+function toggleHiverPanel() {
+  const panel = document.getElementById('hiver-right-panel');
+  const isOpen = panel.style.display === 'flex';
+  panel.style.display = isOpen ? 'none' : 'flex';
+  // Highlight bee icon when panel is open
+  document.getElementById('hiver-bee-icon').style.boxShadow = isOpen ? '' : '0 0 0 3px rgba(242,139,0,0.3)';
+}
+
+// ── Hiver dropdown menu ──
+function toggleHiverMenu() {
+  const m = document.getElementById('hiver-menu');
+  m.style.display = m.style.display === 'none' ? 'block' : 'none';
+}
+function closeHiverMenu() {
+  document.getElementById('hiver-menu').style.display = 'none';
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#hiver-menu') && !e.target.closest('[onclick="toggleHiverMenu()"]')) {
+    const m = document.getElementById('hiver-menu');
+    if (m) m.style.display = 'none';
+  }
+});
+
+// ── Macro dropdown ──
+function toggleMacroDropdown() {
+  const dd = document.getElementById('macro-dropdown');
+  dd.classList.toggle('show');
+  if (dd.classList.contains('show')) {
+    setTimeout(() => dd.querySelector('input').focus(), 50);
+  }
+}
+function closeMacroDropdown() {
+  document.getElementById('macro-dropdown').classList.remove('show');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#macro-run-btn') && !e.target.closest('#macro-dropdown')) {
+    closeMacroDropdown();
+  }
+});
+
+function filterDropdown(q) {
+  document.querySelectorAll('.macro-option').forEach(opt => {
+    opt.style.display = opt.textContent.toLowerCase().includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+
+function applyMacro(name, actions) {
+  closeMacroDropdown();
+
+  // Update button to show applied macro name
+  const btn = document.getElementById('macro-run-btn');
+  btn.innerHTML = `<span><span class="lightning">⚡</span> ${name}</span><span style="color:#aaa;font-size:12px;">▾</span>`;
+  btn.style.background = '#fff8f0';
+  btn.style.borderColor = '#f28b00';
+
+  // ── Mailbox state (what's currently set on this conversation) ──
+  const currentAssignee = document.getElementById('assignee-name').textContent;
+  const currentStatus   = document.getElementById('status-name').textContent;
+
+  // ── Valid members in this mailbox (conflict rule 1) ──
+  const validMembers = ['Jake Williams', 'Jake Williams (Me)', 'Sarah K', 'Mike T', 'Unassigned'];
+
+  // ── Valid tags in this mailbox (conflict rule 2) ──
+  const validTags = ['Billing', 'VIP', 'Enterprise', 'Resolved', 'Bug', 'Feature Request'];
+
+  // ── Valid custom fields (conflict rule 3) ──
+  const validCustomFields = ['Priority', 'Due Date'];
+
+  const skipped = [];   // actions skipped due to conflicts
+  const applied = [];   // actions successfully applied
+
+  // ── Apply each action with conflict checks ──
+  if (name === 'VIP Escalation') {
+    // Conflict rule 1: check assignee is valid member
+    if (!validMembers.includes('Sarah K')) {
+      skipped.push('Assign → Sarah K (not a mailbox member)');
+    } else {
+      document.getElementById('assignee-name').textContent = 'Sarah K';
+      applied.push('👤 Assign → Sarah K');
+    }
+    // Conflict rule 2: check tag exists
+    if (!validTags.includes('VIP')) {
+      skipped.push('Tag: VIP (tag deleted)');
+      logWarning('Tag "VIP" not found in this mailbox — action skipped.');
+    } else {
+      document.getElementById('sidebar-tags').innerHTML = '<span class="tag-chip">Billing <span class="remove">✕</span></span><span class="tag-chip" style="background:#fde8e6;color:#d93025;">VIP</span>';
+      applied.push('🏷 Tag: VIP');
+    }
+    // Conflict rule 3: custom field Priority exists
+    if (!validCustomFields.includes('Priority')) {
+      skipped.push('Priority: Urgent (field deleted)');
+      logWarning('Custom field "Priority" not found — action skipped.');
+    } else {
+      document.getElementById('priority-name').textContent = 'Urgent';
+      document.getElementById('sidebar-priority').style.color = '#d93025';
+      applied.push('⚑ Priority → Urgent');
+    }
+
+  } else if (name === 'Billing Query') {
+    if (!validMembers.includes('Jake Williams')) {
+      skipped.push('Assign → Jake Williams (not a mailbox member)');
+    } else {
+      document.getElementById('assignee-name').textContent = 'Jake Williams';
+      applied.push('👤 Assign → Jake Williams');
+    }
+    if (!validTags.includes('Billing')) {
+      skipped.push('Tag: Billing (tag deleted)');
+      logWarning('Tag "Billing" not found in this mailbox — action skipped.');
+    } else {
+      document.getElementById('sidebar-tags').innerHTML = '<span class="tag-chip">Billing <span class="remove">✕</span></span>';
+      applied.push('🏷 Tag: Billing');
+    }
+    // Conflict rule 4: status already set → apply silently (idempotent)
+    if (currentStatus === 'Pending') {
+      applied.push('🔄 Status → Pending (already set, no change)');
+    } else {
+      document.getElementById('status-name').textContent = 'Pending';
+      document.getElementById('sidebar-status').className = 'hiver-field-value status-pending';
+      applied.push('🔄 Status → Pending');
+    }
+
+  } else if (name === 'Close & Resolved') {
+    // Conflict rule 4: status already Closed → idempotent
+    if (currentStatus === 'Closed') {
+      applied.push('🔄 Status → Closed (already set, no change)');
+    } else {
+      document.getElementById('status-name').textContent = 'Closed';
+      document.getElementById('sidebar-status').className = 'hiver-field-value';
+      document.getElementById('sidebar-status').style.cssText = 'background:#f5f5f5;color:#888;border-color:#ccc;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:6px;border:1px solid #ccc;font-size:13px;justify-content:space-between;';
+      applied.push('🔄 Status → Closed');
+    }
+    if (!validTags.includes('Resolved')) {
+      skipped.push('Tag: Resolved (tag deleted)');
+      logWarning('Tag "Resolved" not found in this mailbox — action skipped.');
+    } else {
+      document.getElementById('sidebar-tags').innerHTML += '<span class="tag-chip" style="background:#e8f5e9;color:#2e7d32;">Resolved</span>';
+      applied.push('🏷 Tag: Resolved');
+    }
+
+  } else if (name === 'My Quick Assign') {
+    // Conflict rule 5: second macro overwrites first (just apply)
+    document.getElementById('assignee-name').textContent = 'Jake Williams (Me)';
+    applied.push('👤 Assign → Me (Jake Williams)');
+    if (currentStatus === 'Open') {
+      applied.push('🔄 Status → Open (already set, no change)');
+    } else {
+      document.getElementById('status-name').textContent = 'Open';
+      document.getElementById('sidebar-status').className = 'hiver-field-value status-open';
+      applied.push('🔄 Status → Open');
+    }
+  }
+
+  // ── Activity log entry ──
+  const log = document.getElementById('activity-log');
+  const timeStr = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  const entry = document.createElement('div');
+  entry.className = 'activity-item';
+  entry.style.cssText = 'border-left:3px solid #f28b00;padding-left:8px;background:#fff8f0;border-radius:0 4px 4px 0;';
+  entry.innerHTML = `
+    <span class="activity-icon">⚡</span>
+    <div>
+      <div class="activity-text"><strong>Macro '${name}' applied</strong> by Jake Williams</div>
+      <div style="font-size:11px;color:#555;margin-top:2px;">${applied.join(' &nbsp;·&nbsp; ')}</div>
+      ${skipped.length ? `<div style="font-size:11px;color:#d93025;margin-top:2px;">⚠ Skipped: ${skipped.join(', ')}</div>` : ''}
+      <div class="activity-time">Today, ${timeStr}</div>
+    </div>`;
+  log.insertBefore(entry, log.firstChild);
+
+  // ── Toast ──
+  if (skipped.length) {
+    showToast(`Macro "${name}" applied with ${skipped.length} warning(s)`);
+  } else {
+    showToast(`Macro "${name}" applied`);
+  }
+}
+
+function warnMacroDisabled(name) {
+  closeMacroDropdown();
+  showToast(`⚠ Macro "${name}" is inactive. Ask your admin to enable it.`);
+  logWarning(`Macro "${name}" is currently inactive and cannot be applied.`);
+}
+
+function warnMacroDeleted(name) {
+  closeMacroDropdown();
+  showToast(`⚠ Macro "${name}" has been deleted and is no longer available.`);
+  logWarning(`Macro "${name}" was deleted — contact your admin to restore or recreate it.`);
+}
+
+function logWarning(msg) {
+  const log = document.getElementById('activity-log');
+  const entry = document.createElement('div');
+  entry.className = 'activity-item';
+  entry.style.cssText = 'border-left:3px solid #d93025;padding-left:8px;background:#fff5f5;border-radius:0 4px 4px 0;';
+  entry.innerHTML = `<span class="activity-icon">⚠️</span><div><div class="activity-text" style="color:#d93025;">${msg}</div><div class="activity-time">Just now</div></div>`;
+  log.insertBefore(entry, log.firstChild);
+}
+
+// ── Toast ──
+let toastTimer;
+function showToast(msg) {
+  clearTimeout(toastTimer);
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast').classList.add('show');
+  toastTimer = setTimeout(() => document.getElementById('toast').classList.remove('show'), 5000);
+}
+function undoMacro() {
+  document.getElementById('toast').classList.remove('show');
+  showToast('Macro action undone');
+}
+
+// ── Save as Macro (Screen 3) ──
+function dismissPrompt() {
+  document.getElementById('save-prompt').style.display = 'none';
+}
+function openSlidein() {
+  document.getElementById('save-prompt').style.display = 'none';
+  const panel = document.getElementById('slidein-panel');
+  panel.classList.add('show');
+}
+function closeSlidein() {
+  document.getElementById('slidein-panel').classList.remove('show');
+  document.getElementById('save-prompt').style.display = 'flex';
+}
+function selectVisibility(el) {
+  document.querySelectorAll('#screen-save .visibility-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function saveMacroFromSlidein() {
+  closeSlidein();
+  alert('✅ Macro "VIP Escalation" saved as a personal macro!\n\nYou can now find it under ⚡ Run Macro in any conversation.');
+  document.getElementById('save-prompt').style.display = 'none';
+}
+</script>
+</body>
+</html>
